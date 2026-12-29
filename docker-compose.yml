@@ -1,0 +1,70 @@
+# Wiredash + Headscale. Start with: docker compose up --build
+services:
+  headscale:
+    image: docker.io/headscale/headscale:v0.29.9
+    command: serve
+    restart: unless-stopped
+    environment:
+      HEADSCALE_SERVER_URL: ${HEADSCALE_PUBLIC_URL:-http://localhost:4818}
+      HEADSCALE_DNS_BASE_DOMAIN: ${HEADSCALE_BASE_DOMAIN:-net.example.com}
+    volumes:
+      - ./deploy/headscale/config.yaml:/etc/headscale/config.yaml:ro
+      - headscale-data:/var/lib/headscale
+      - headscale-run:/var/run/headscale
+    ports:
+      - "${HEADSCALE_PORT:-4818}:8080"
+    healthcheck:
+      test: ["CMD", "headscale", "health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # One-shot job: creates the API key that Wiredash uses and stores it in a shared volume.
+  headscale-bootstrap:
+    image: docker.io/headscale/headscale:v0.29.9-debug
+    restart: "no"
+    depends_on:
+      headscale:
+        condition: service_healthy
+    entrypoint: ["/busybox/sh", "-c"]
+    command:
+      - |
+        set -e
+        if [ ! -s /keys/api_key ]; then
+          headscale --config /etc/headscale/config.yaml apikeys create --expiration 3650d > /keys/api_key.tmp
+          mv /keys/api_key.tmp /keys/api_key
+          chmod 644 /keys/api_key
+        fi
+    volumes:
+      - ./deploy/headscale/config.yaml:/etc/headscale/config.yaml:ro
+      - headscale-data:/var/lib/headscale
+      - headscale-run:/var/run/headscale
+      - headscale-keys:/keys
+
+  wiredash:
+    build: .
+    image: wiredash:local
+    restart: unless-stopped
+    depends_on:
+      headscale-bootstrap:
+        condition: service_completed_successfully
+    environment:
+      PORT: ${PORT:-4817}
+      HEADSCALE_URL: http://headscale:8080
+      HEADSCALE_PUBLIC_URL: ${HEADSCALE_PUBLIC_URL:-http://localhost:4818}
+      HEADSCALE_API_KEY_FILE: /keys/api_key
+      HEADSCALE_BASE_DOMAIN: ${HEADSCALE_BASE_DOMAIN:-net.example.com}
+      WIREDASH_ADMIN_EMAIL: ${WIREDASH_ADMIN_EMAIL:-}
+      WIREDASH_ADMIN_PASSWORD: ${WIREDASH_ADMIN_PASSWORD:-}
+      SECURE_COOKIES: ${SECURE_COOKIES:-false}
+    volumes:
+      - wiredash-data:/data
+      - headscale-keys:/keys:ro
+    ports:
+      - "${PORT:-4817}:${PORT:-4817}"
+
+volumes:
+  headscale-data:
+  headscale-run:
+  headscale-keys:
+  wiredash-data:

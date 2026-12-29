@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  line-height: normal;
+  /* Tailwind sizes are in rem, so keep the root at 16px to match the design pixel values. */
+  font-size: 16px;
+}
+
+html,
+body {
+  background: #05060b;
+  color: #e6e9f5;
+  font-family: var(--font-inter), sans-serif;
+}
+
+body {
+  font-size: 13px;
+}
+
+::selection {
+  background: rgba(34, 228, 255, 0.3);
+}
