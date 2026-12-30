@@ -270,3 +270,9 @@ The UI design lives in `figcraft/wiredash/wiredash.figcraft`. Every screen has a
 - No email sending. Admins copy invite and reset links and pass them on.
 - OIDC sign-in is planned but not built.
 - Headscale does not officially support running in containers or behind reverse proxies.
+
+## License
+
+Copyright (C) 2026 Andreas Hechenberger. WireDash is free software under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). If you run a modified version as a network service, you must offer its source code to the users of that service.
+
+WireDash is an independent project. It is not affiliated with or endorsed by Headscale or Tailscale Inc. Headscale is BSD 3-Clause licensed and runs as a separate container from its official image. WireDash only talks to its REST API. "Tailscale" is a trademark of Tailscale Inc.

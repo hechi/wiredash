@@ -2,6 +2,7 @@
   "name": "wiredash-e2e",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "description": "Runs the real WireDash stack and captures the README screenshots.",
   "scripts": {
     "seed": "playwright test --project=seed",
