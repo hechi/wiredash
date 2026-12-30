@@ -5,3 +5,4 @@ frontend/.next
 frontend/out
 figcraft
 .env
+e2e

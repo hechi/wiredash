@@ -2,6 +2,8 @@
 
 WireDash is a self-hosted web UI for running private networks on top of [Headscale](https://github.com/juanfont/headscale), the open-source Tailscale control server. Admins create isolated networks, members add as many devices as they need, and every device connects with the normal Tailscale app.
 
+![WireDash dashboard](reference/03-dashboard.png)
+
 > [!WARNING]
 > **Work in progress.** This project was written with the help of AI ([Kiro](https://kiro.dev)). I review the code as well as I can, but I am a single person and mistakes can slip through. I am not responsible for any damage, data loss or security issue. Use it at your own risk.
 
@@ -14,6 +16,99 @@ WireDash is a self-hosted web UI for running private networks on top of [Headsca
 - **One-time join keys.** Creating a client gives a single-use, short-lived key and a ready-made `tailscale up` command.
 - **Headscale config view.** Each network shows the ACL rules Headscale holds and whether they are in sync.
 - **Accounts.** Invite-only sign-up, invite and password-reset links that expire, password change, audit log.
+
+## Screenshots
+
+<details>
+<summary><b>All screens</b></summary>
+
+**01 Login**
+
+![01 Login](reference/01-login.png)
+
+**02 Accept invite**
+
+![02 Accept invite](reference/02-accept-invite.png)
+
+**03 Dashboard**
+
+![03 Dashboard](reference/03-dashboard.png)
+
+**04 My clients**
+
+![04 My clients](reference/04-my-clients.png)
+
+**05 Networks**
+
+![05 Networks](reference/05-networks.png)
+
+**06 Network detail**
+
+![06 Network detail](reference/06-network-detail.png)
+
+**07 Exit nodes**
+
+![07 Exit nodes](reference/07-exit-nodes.png)
+
+**08 Users**
+
+![08 Users](reference/08-users.png)
+
+**09 Audit log**
+
+![09 Audit log](reference/09-audit-log.png)
+
+**10 Settings**
+
+![10 Settings](reference/10-settings.png)
+
+**11 New client (dialog)**
+
+![11 New client (dialog)](reference/11-new-client.png)
+
+**12 Client created (dialog)**
+
+![12 Client created (dialog)](reference/12-client-created.png)
+
+**13 New network (dialog)**
+
+![13 New network (dialog)](reference/13-new-network.png)
+
+**14 Add subnet (dialog)**
+
+![14 Add subnet (dialog)](reference/14-add-subnet.png)
+
+**15 Register exit node (dialog)**
+
+![15 Register exit node (dialog)](reference/15-register-exit-node.png)
+
+**16 Invite user (dialog)**
+
+![16 Invite user (dialog)](reference/16-invite-user.png)
+
+**17 User menu**
+
+![17 User menu](reference/17-user-menu.png)
+
+**18 Change password (dialog)**
+
+![18 Change password (dialog)](reference/18-change-password.png)
+
+**19 Password reset link (dialog)**
+
+![19 Password reset link (dialog)](reference/19-password-reset-link.png)
+
+**20 Client detail (dialog)**
+
+![20 Client detail (dialog)](reference/20-client-detail.png)
+
+**21 Set new password**
+
+![21 Set new password](reference/21-set-new-password.png)
+
+These images are generated from the running application with `e2e/run.sh`. See "Regenerating the screenshots" under Development.
+
+</details>
 
 ## Quick start
 
@@ -118,6 +213,8 @@ Device addresses come from Headscale's single pool (`100.64.0.0/10`). Headscale 
 │   └── tests/api.rs         API tests against a mocked Headscale
 ├── frontend/                Next.js 14 (App Router, static export, Tailwind)
 │   └── src/{app,components,lib}
+├── e2e/                     Playwright run that captures the screenshots
+├── reference/               Screenshots of the running app
 ├── deploy/headscale/        Headscale configuration
 ├── figcraft/wiredash/       UI design (Figcraft), the source of truth for the frontend
 ├── Dockerfile               Multi-stage build: frontend, backend, slim runtime
@@ -149,6 +246,18 @@ docker build -t wiredash .
 ```
 
 The named volumes cache the toolchain and dependencies between runs.
+
+</details>
+
+<details id="regenerating-the-screenshots">
+<summary><b>Regenerating the screenshots</b></summary>
+
+```sh
+e2e/run.sh          # run and keep the stack running
+e2e/run.sh --down   # run, then remove the stack and its volumes
+```
+
+The script builds the image, starts WireDash and Headscale in a separate Compose project (`wiredash-e2e`, ports 4817 and 4818), seeds users, networks and clients through the API, joins real Tailscale containers so devices show as online, then drives the UI with Playwright and writes `reference/NN-name.png`. The numbers match the screen numbers in `AGENTS.md`. Settings are in `e2e/e2e.env` (throwaway values only).
 
 </details>
 
