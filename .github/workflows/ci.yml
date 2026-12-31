@@ -27,12 +27,23 @@ jobs:
       run:
         working-directory: backend
     steps:
-      # This repository uses the SHA-256 object format. actions/checkout runs `git init`, which
-      # would create a SHA-1 repository that cannot fetch our commit, so create it up front.
-      - name: Prepare a SHA-256 repository
+      # This repository uses the SHA-256 object format. GitHub does not serve SHA-256 commits
+      # by hash, which is how actions/checkout fetches, so fetch the ref by name instead and
+      # make sure it is the commit this run is for.
+      - name: Checkout (SHA-256 repository)
         working-directory: ${{ github.workspace }}
-        run: git init --object-format=sha256
-      - uses: actions/checkout@v5
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$REPO"
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$AUTH" fetch --no-tags --depth=1 origin "+$REF:refs/remotes/origin/ci"
+          test "$(git rev-parse "refs/remotes/origin/ci^{commit}")" = "$SHA" || { echo "$REF moved on, this run is outdated"; exit 1; }
+          git checkout -q --detach "$SHA"
       - name: Install the toolchain from rust-toolchain.toml
         run: rustup show
       - uses: Swatinem/rust-cache@v2
@@ -48,12 +59,23 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      # This repository uses the SHA-256 object format. actions/checkout runs `git init`, which
-      # would create a SHA-1 repository that cannot fetch our commit, so create it up front.
-      - name: Prepare a SHA-256 repository
+      # This repository uses the SHA-256 object format. GitHub does not serve SHA-256 commits
+      # by hash, which is how actions/checkout fetches, so fetch the ref by name instead and
+      # make sure it is the commit this run is for.
+      - name: Checkout (SHA-256 repository)
         working-directory: ${{ github.workspace }}
-        run: git init --object-format=sha256
-      - uses: actions/checkout@v5
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$REPO"
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$AUTH" fetch --no-tags --depth=1 origin "+$REF:refs/remotes/origin/ci"
+          test "$(git rev-parse "refs/remotes/origin/ci^{commit}")" = "$SHA" || { echo "$REF moved on, this run is outdated"; exit 1; }
+          git checkout -q --detach "$SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -73,12 +95,23 @@ jobs:
     env:
       PUBLISH: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
     steps:
-      # This repository uses the SHA-256 object format. actions/checkout runs `git init`, which
-      # would create a SHA-1 repository that cannot fetch our commit, so create it up front.
-      - name: Prepare a SHA-256 repository
+      # This repository uses the SHA-256 object format. GitHub does not serve SHA-256 commits
+      # by hash, which is how actions/checkout fetches, so fetch the ref by name instead and
+      # make sure it is the commit this run is for.
+      - name: Checkout (SHA-256 repository)
         working-directory: ${{ github.workspace }}
-        run: git init --object-format=sha256
-      - uses: actions/checkout@v5
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$REPO"
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$AUTH" fetch --no-tags --depth=1 origin "+$REF:refs/remotes/origin/ci"
+          test "$(git rev-parse "refs/remotes/origin/ci^{commit}")" = "$SHA" || { echo "$REF moved on, this run is outdated"; exit 1; }
+          git checkout -q --detach "$SHA"
       - uses: docker/setup-buildx-action@v3
       - id: meta
         uses: docker/metadata-action@v5
