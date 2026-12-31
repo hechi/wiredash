@@ -121,6 +121,12 @@ cp .env.example .env
 docker compose up --build
 ```
 
+To run the published image instead of building it, use `docker-compose.prod.yml`. It pins WireDash to a released image by tag and digest:
+
+```sh
+docker compose -f docker-compose.prod.yml up -d
+```
+
 - WireDash: <http://localhost:4817>, sign in with the admin account from `.env`.
 - Headscale: port 4818. This is the `--login-server` your devices use.
 
@@ -219,7 +225,8 @@ Device addresses come from Headscale's single pool (`100.64.0.0/10`). Headscale 
 ├── figcraft/wiredash/       UI design (Figcraft), the source of truth for the frontend
 ├── Dockerfile               Multi-stage build: frontend, backend, slim runtime
 ├── .github/workflows/       CI: tests, image build and publish
-├── docker-compose.yml       Headscale + bootstrap + WireDash
+├── docker-compose.yml       Headscale + bootstrap + WireDash (built locally)
+├── docker-compose.prod.yml  Same stack from the published image
 └── AGENTS.md                Rules for AI agents working on this repo
 ```
 
