@@ -27,7 +27,12 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses the SHA-256 object format. actions/checkout runs `git init`, which
+      # would create a SHA-1 repository that cannot fetch our commit, so create it up front.
+      - name: Prepare a SHA-256 repository
+        working-directory: ${{ github.workspace }}
+        run: git init --object-format=sha256
+      - uses: actions/checkout@v5
       - name: Install the toolchain from rust-toolchain.toml
         run: rustup show
       - uses: Swatinem/rust-cache@v2
@@ -43,7 +48,12 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses the SHA-256 object format. actions/checkout runs `git init`, which
+      # would create a SHA-1 repository that cannot fetch our commit, so create it up front.
+      - name: Prepare a SHA-256 repository
+        working-directory: ${{ github.workspace }}
+        run: git init --object-format=sha256
+      - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -63,7 +73,12 @@ jobs:
     env:
       PUBLISH: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses the SHA-256 object format. actions/checkout runs `git init`, which
+      # would create a SHA-1 repository that cannot fetch our commit, so create it up front.
+      - name: Prepare a SHA-256 repository
+        working-directory: ${{ github.workspace }}
+        run: git init --object-format=sha256
+      - uses: actions/checkout@v5
       - uses: docker/setup-buildx-action@v3
       - id: meta
         uses: docker/metadata-action@v5
