@@ -218,6 +218,7 @@ Device addresses come from Headscale's single pool (`100.64.0.0/10`). Headscale 
 ├── deploy/headscale/        Headscale configuration
 ├── figcraft/wiredash/       UI design (Figcraft), the source of truth for the frontend
 ├── Dockerfile               Multi-stage build: frontend, backend, slim runtime
+├── .github/workflows/       CI: tests, image build and publish
 ├── docker-compose.yml       Headscale + bootstrap + WireDash
 └── AGENTS.md                Rules for AI agents working on this repo
 ```
@@ -246,6 +247,19 @@ docker build -t wiredash .
 ```
 
 The named volumes cache the toolchain and dependencies between runs.
+
+</details>
+
+<details>
+<summary><b>CI and published image (GitHub Actions)</b></summary>
+
+`.github/workflows/ci.yml` runs the backend checks (fmt, clippy, tests) and the frontend checks (lint, typecheck, tests). It then builds the Docker image and smoke-tests it by starting the server and waiting for its health check.
+
+- Push to `main`: the image is pushed to `ghcr.io/<owner>/<repo>` as `latest` and `sha-<short sha>`.
+- Git tag `vX.Y.Z`: pushed as `X.Y.Z`, `X.Y` and `latest`.
+- Pull requests: the image is built and tested, not pushed.
+
+After the first push, set the package to public under the repository's **Packages** settings if you want others to pull it without logging in.
 
 </details>
 
