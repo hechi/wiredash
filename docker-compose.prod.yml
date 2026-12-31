@@ -2,7 +2,7 @@
 #   cp .env.example .env   # then edit it
 #   docker compose -f docker-compose.prod.yml up -d
 #
-# Updating: change the wiredash image below to a newer tag from
+# Updating: change the wiredash image below to a newer version tag (and its digest) from
 # https://github.com/hechi/wiredash/pkgs/container/wiredash, then run `up -d` again.
 # The digest pins the exact image, so the tag cannot change under you.
 services:
@@ -48,7 +48,7 @@ services:
       - headscale-keys:/keys
 
   wiredash:
-    image: ghcr.io/hechi/wiredash:sha-ce6f1ea@sha256:716dbc5d129cae66b3ca977932852d2daab1528c9dd24b2a304e026d0a8e63cb
+    image: ghcr.io/hechi/wiredash:0.1.0@sha256:869e035051e00bc2468a7a543d8b0aa602d2ede252a385a75328226577871298
     restart: unless-stopped
     depends_on:
       headscale-bootstrap:
