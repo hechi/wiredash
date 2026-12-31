@@ -8,14 +8,14 @@ pub mod policy;
 pub mod routes;
 pub mod state;
 
-use axum::Router;
+use axum::{routing::get, Router};
 use state::AppState;
 use tower_http::{
     services::{ServeDir, ServeFile},
     trace::TraceLayer,
 };
 
-/// Builds the full application: JSON API under `/api` and the static frontend for everything else.
+/// Builds the full application: `/healthz`, the JSON API under `/api` and the static frontend for everything else.
 pub fn app(state: AppState) -> Router {
     let dir = state.cfg.frontend_dir.clone();
     let index = format!("{dir}/index.html");
@@ -30,6 +30,7 @@ pub fn app(state: AppState) -> Router {
             },
         ));
     Router::new()
+        .route("/healthz", get(routes::health))
         .nest("/api", routes::api())
         .fallback_service(static_files)
         .layer(TraceLayer::new_for_http())

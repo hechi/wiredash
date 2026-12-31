@@ -253,6 +253,15 @@ async fn requires_authentication() {
 }
 
 #[tokio::test]
+async fn healthz_is_public_and_reports_headscale() {
+    let h = harness().await;
+    let (st, body) = Session::anon(&h).get("/healthz").await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(body["ok"], true);
+    assert_eq!(body["headscale"], true);
+}
+
+#[tokio::test]
 async fn login_logout_and_bad_password() {
     let h = harness().await;
     let anon = Session::anon(&h);

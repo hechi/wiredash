@@ -15,6 +15,8 @@ mod settings;
 mod subnets;
 mod users;
 
+pub use common::health;
+
 pub const LOGIN_WINDOW_SECS: i64 = account::WINDOW_SECS;
 
 pub fn api() -> Router<AppState> {

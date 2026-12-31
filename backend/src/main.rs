@@ -5,7 +5,7 @@ use wiredash_backend::{
 /// `wiredash healthcheck`: used by the Docker HEALTHCHECK, so the image needs no curl.
 async fn healthcheck() -> anyhow::Result<()> {
     let port = std::env::var("PORT").unwrap_or_else(|_| "4817".into());
-    let resp = reqwest::get(format!("http://127.0.0.1:{port}/api/health")).await?;
+    let resp = reqwest::get(format!("http://127.0.0.1:{port}/healthz")).await?;
     anyhow::ensure!(resp.status().is_success(), "unhealthy: {}", resp.status());
     Ok(())
 }
